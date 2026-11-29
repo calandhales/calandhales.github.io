@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Bello sign-in</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<h1>Finishing sign-in…</h1>
+<p id="msg" class="lead">Handing the sign-in back to Bello on this computer.</p>
+</main>
+<script>
+// TikTok and Meta can only return to a fixed HTTPS page, so it returns here. This page runs only in your browser:
+// it passes Meta's answer to the Bello app on this same computer (127.0.0.1) and sends nothing anywhere else.
+(function () {
+  // Tokens come in the fragment; a cancelled sign-in comes in the query. Use both.
+  var params = new URLSearchParams((location.search || "").replace(/^\?/, ""));
+  new URLSearchParams((location.hash || "").replace(/^#/, "")).forEach(function (v, k) { if (k !== "_") params.set(k, v); });
+  var state = params.get("state") || "";
+  var port = state.split("-")[0];
+  var msg = document.getElementById("msg");
+  if (!/^\d{2,5}$/.test(port) || Number(port) < 1024 || Number(port) > 65535) {
+    msg.textContent = "This page only works when you start the sign-in from the Bello app.";
+    return;
+  }
+  // Clear the token from this page's address and history before leaving.
+  history.replaceState(null, "", location.pathname);
+  location.replace("http://127.0.0.1:" + port + "/?" + params.toString());
+})();
+</script>
+</body>
+</html>
